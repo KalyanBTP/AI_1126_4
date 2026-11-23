@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+
+metadata:
+  name: krp-delivery-delay-train-t02
+
+  annotations:
+    scenarios.ai.sap.com/name: "krp_sc_name_Supplier "
+    scenarios.ai.sap.com/description: "krp_sc_descDelivery delay "
+    executables.ai.sap.com/name: "krp_ex_name_Delivery_Delay"
+    executables.ai.sap.com/description: "krp ex desevaluate "
+
+  labels:
+    scenarios.ai.sap.com/id: "krp-supplier-intelligence-t01"
+    ai.sap.com/version: "1.4"
+
+spec:
+  imagePullSecrets:
+    - name: dockkrp
+
+  entrypoint: training-pipeline
+
+  templates:
+    - name: training-pipeline
+      steps:
+        - - name: train-delivery-model
+            template: training-container
+
+    - name: training-container
+      metadata:
+        labels:
+          ai.sap.com/resourcePlan: starter
+
+      container:
+        image: docker.io/kalyanai/nov21:latest
+
+        command:
+          - python
+
+        args:
+          - /app/src/main.py
+
+        env:
+          - name: OUTPUT_DIR
+            value: /app/output

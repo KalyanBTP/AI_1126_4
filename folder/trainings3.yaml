@@ -1,0 +1,50 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+
+metadata:
+  name: faith-delivery-delay-nov29-s3-t01
+  annotations:
+    scenarios.ai.sap.com/name: "KRP FAITH Supplier Intelligence"
+    scenarios.ai.sap.com/description: "KRP Supplier delivery delay prediction"
+    executables.ai.sap.com/name: "Delivery Delay nov 29 S3 Training"
+    executables.ai.sap.com/description: "KRP Train from CSV and publish model artifact"
+    artifacts.ai.sap.com/dataset.kind: "dataset"
+    artifacts.ai.sap.com/model.kind: "model"
+  labels:
+    scenarios.ai.sap.com/id: "krp-faith-supplier-intelligence-t01"
+    ai.sap.com/version: "1.2.4"
+
+spec:
+  imagePullSecrets:
+    - name: dockkrp
+
+  entrypoint: train-model
+
+  templates:
+    - name: train-model
+
+      metadata:
+        labels:
+          ai.sap.com/resourcePlan: starter
+
+      inputs:
+        artifacts:
+          - name: dataset
+            path: /app/data/mock_deliveries.csv
+
+      outputs:
+        artifacts:
+          - name: model
+            globalName: model
+            path: /app/model
+            archive:
+              none: {}
+
+      container:
+        image: docker.io/kalyanai/faith-delivery-delay:nov29-v1
+        command: ["python", "/app/src/main.py"]
+        env:
+          - name: DATASET_DIR
+            value: /app/data
+          - name: MODEL_DIR
+            value: /app/model

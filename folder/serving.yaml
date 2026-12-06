@@ -34,7 +34,7 @@ spec:
 
         containers:
           - name: kserve-container
-            image: docker.io/kalyanai/faith-delivery-delay
+            image: docker.io/kalyanai/faith-delivery-delay:latest
 
             ports:
               - containerPort: 9001

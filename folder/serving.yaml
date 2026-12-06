@@ -10,7 +10,7 @@ metadata:
     executables.ai.sap.com/description: "krpServe the trained delivery delay model"
   labels:
     scenarios.ai.sap.com/id: "krp-faith-supplier-intelligence-t01"
-    ai.sap.com/version: "1.7"
+    ai.sap.com/version: "1.8"
 
 spec:
   inputs:
